@@ -49,7 +49,11 @@ export async function renderInky(html: string): Promise<string> {
 }
 
 function loadInky(): Promise<InkyModule> {
-  inkyModule ??= (import(INKY_PACKAGE) as Promise<InkyModule>).catch((error: unknown) => {
+  // The ignore comments keep webpack and Turbopack from resolving the optional inky package at build
+  // time, which would fail the build when inky is absent even though only responsive: 'inky' loads it.
+  inkyModule ??= (
+    import(/* webpackIgnore: true */ /* turbopackIgnore: true */ INKY_PACKAGE) as Promise<InkyModule>
+  ).catch((error: unknown) => {
     // Forget the failure so an install made later in the same process is picked up.
     inkyModule = undefined;
     const message = isModuleNotFound(error) ? MISSING_INKY_MESSAGE : BROKEN_INKY_MESSAGE;
