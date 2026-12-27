@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { symlinkSync } from 'node:fs';
+import { readFileSync, symlinkSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,6 +24,15 @@ describe('the published ESM package', () => {
     expect(email.subject).toBe('Hello Dan');
     expect(email.html).toContain('Hello Dan');
     expect(email.html).toContain('style="color: #246bfe;"');
+  });
+
+  it('marks the optional inky import so bundlers do not resolve it when inky is absent', () => {
+    const source = readFileSync(join(process.cwd(), 'dist', 'inky.js'), 'utf8');
+    const optionalImport = source.match(/import\(([^)]*)\)/);
+
+    expect(optionalImport?.[1]).toContain('INKY_PACKAGE');
+    expect(optionalImport?.[1]).toContain('webpackIgnore: true');
+    expect(optionalImport?.[1]).toContain('turbopackIgnore: true');
   });
 
   it('runs the CLI when started through a symlink, as npm bin links start it', () => {
